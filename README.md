@@ -2,6 +2,7 @@
 
 Operating Systems (5COSC041C) – CW1
 Student ID: 00020184
+GitHub: https://github.com/Imronbekdev/os-cw1-mem-monitor
 
 ## What is this?
 
