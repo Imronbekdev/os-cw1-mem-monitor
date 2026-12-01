@@ -75,6 +75,15 @@ You can check the exit code after it finishes with `echo $?`.
 
 ## Testing
 
-I ran 6 tests (normal, invalid and edge cases), and all of them passed.
+I ran 9 tests (normal, invalid and edge cases, plus the swap-warning and
+environment-error paths). Tests 1-6 ran on my laptop (Ubuntu WSL2) and
+tests 7-9 on the real Speako server. All of them passed.
 - `test_evidence.txt` has the results table and the full terminal output.
 - The `evidence` folder has screenshots of every test and of the server.
+
+## Known limitation
+
+The swap warning looks at how full swap is, not at how much swapping is
+happening right now. On the Speako server swap was 35% full while `vmstat`
+showed no live swapping (si/so = 0), so this warning can be a false alarm.
+A better version would also check the si/so columns from `vmstat`.
