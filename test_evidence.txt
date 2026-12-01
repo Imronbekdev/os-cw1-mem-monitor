@@ -1,0 +1,112 @@
+TEST EVIDENCE - mem_monitor.sh
+Environment: Ubuntu (WSL2), GNU Bash. Run date: 2026-11-30
+
+Summary:
+No   Type         Command                      Expected                                         Result
+1    Normal       ./mem_monitor.sh 80 5 2      5 samples, no warning, exit 0                    PASS  
+2    Invalid      ./mem_monitor.sh abc         'must be a whole number' + usage, exit 1         PASS  
+3    Edge         ./mem_monitor.sh 1 2 1       Lowest threshold: WARNING + top processes, exit 3 PASS  
+4    Boundary     ./mem_monitor.sh 101         Just above max: rejected, exit 1                 PASS  
+5    Invalid      ./mem_monitor.sh             No arguments: rejected + usage, exit 1           PASS  
+6    Boundary     ./mem_monitor.sh 80 0        SAMPLES=0 below min: rejected, exit 1            PASS  
+
+Full terminal output:
+--------------------------------------------------
+user@Imronbek:~/oscw$ ./mem_monitor.sh 80 5 2; echo "Exit code: $?"
+2026-11-30 17:27:53 [INFO] Monitoring started: threshold=80%, samples=5, interval=2s
+2026-11-30 17:27:53 [INFO] Sample 1/5: RAM=12% Swap=0%
+2026-11-30 17:27:55 [INFO] Sample 2/5: RAM=12% Swap=0%
+2026-11-30 17:27:57 [INFO] Sample 3/5: RAM=12% Swap=0%
+2026-11-30 17:27:59 [INFO] Sample 4/5: RAM=12% Swap=0%
+2026-11-30 17:28:01 [INFO] Sample 5/5: RAM=12% Swap=0%
+2026-11-30 17:28:01 [INFO] Finished: memory stayed below 80%. No warnings.
+Exit code: 0
+user@Imronbek:~/oscw$ ./mem_monitor.sh abc; echo "Exit code: $?"
+ERROR: THRESHOLD must be a whole number, got 'abc'.
+Usage: ./mem_monitor.sh THRESHOLD [SAMPLES] [INTERVAL]
+  THRESHOLD  warning level in % (1-100), e.g. 80
+  SAMPLES    number of checks (1-100), default 5
+  INTERVAL   seconds between checks (1-60), default 2
+Example: ./mem_monitor.sh 80 5 2
+Exit code: 1
+user@Imronbek:~/oscw$ ./mem_monitor.sh 1 2 1; echo "Exit code: $?"
+2026-11-30 17:28:19 [INFO] Monitoring started: threshold=1%, samples=2, interval=1s
+2026-11-30 17:28:19 [INFO] Sample 1/2: RAM=12% Swap=0%
+2026-11-30 17:28:19 [WARNING] RAM usage 12% has reached the 1% threshold!
+2026-11-30 17:28:19 [INFO] Top 5 processes by memory use:
+2026-11-30 17:28:19 [INFO]     PID COMMAND         %MEM
+2026-11-30 17:28:19 [INFO]     212 unattended-upgr  0.8
+2026-11-30 17:28:19 [INFO]     143 networkd-dispat  0.7
+2026-11-30 17:28:19 [INFO]     47 systemd-journal  0.4
+2026-11-30 17:28:19 [INFO]     154 wsl-pro-service  0.4
+2026-11-30 17:28:19 [INFO]     1 systemd          0.3
+2026-11-30 17:28:20 [INFO] Sample 2/2: RAM=12% Swap=0%
+2026-11-30 17:28:20 [WARNING] RAM usage 12% has reached the 1% threshold!
+2026-11-30 17:28:20 [INFO] Top 5 processes by memory use:
+2026-11-30 17:28:20 [INFO]     PID COMMAND         %MEM
+2026-11-30 17:28:20 [INFO]     212 unattended-upgr  0.8
+2026-11-30 17:28:20 [INFO]     143 networkd-dispat  0.7
+2026-11-30 17:28:20 [INFO]     47 systemd-journal  0.4
+2026-11-30 17:28:20 [INFO]     154 wsl-pro-service  0.4
+2026-11-30 17:28:20 [INFO]     1 systemd          0.3
+2026-11-30 17:28:20 [WARNING] Finished: 2 warning(s) raised. See ./mem_monitor.log
+Exit code: 3
+user@Imronbek:~/oscw$ ./mem_monitor.sh 101; echo "Exit code: $?"
+ERROR: THRESHOLD must be between 1 and 100, got '101'.
+Usage: ./mem_monitor.sh THRESHOLD [SAMPLES] [INTERVAL]
+  THRESHOLD  warning level in % (1-100), e.g. 80
+  SAMPLES    number of checks (1-100), default 5
+  INTERVAL   seconds between checks (1-60), default 2
+Example: ./mem_monitor.sh 80 5 2
+Exit code: 1
+user@Imronbek:~/oscw$ ./mem_monitor.sh; echo "Exit code: $?"
+ERROR: expected 1 to 3 arguments, got 0.
+Usage: ./mem_monitor.sh THRESHOLD [SAMPLES] [INTERVAL]
+  THRESHOLD  warning level in % (1-100), e.g. 80
+  SAMPLES    number of checks (1-100), default 5
+  INTERVAL   seconds between checks (1-60), default 2
+Example: ./mem_monitor.sh 80 5 2
+Exit code: 1
+user@Imronbek:~/oscw$ ./mem_monitor.sh 80 0; echo "Exit code: $?"
+ERROR: SAMPLES must be between 1 and 100, got '0'.
+Usage: ./mem_monitor.sh THRESHOLD [SAMPLES] [INTERVAL]
+  THRESHOLD  warning level in % (1-100), e.g. 80
+  SAMPLES    number of checks (1-100), default 5
+  INTERVAL   seconds between checks (1-60), default 2
+Example: ./mem_monitor.sh 80 5 2
+Exit code: 1
+user@Imronbek:~/oscw$ cat mem_monitor.log
+2026-11-30 17:26:28 [INFO] Monitoring started: threshold=80%, samples=5, interval=2s
+2026-11-30 17:26:28 [INFO] Sample 1/5: RAM=12% Swap=0%
+2026-11-30 17:26:30 [INFO] Sample 2/5: RAM=12% Swap=0%
+2026-11-30 17:26:32 [INFO] Sample 3/5: RAM=12% Swap=0%
+2026-11-30 17:26:34 [INFO] Sample 4/5: RAM=12% Swap=0%
+2026-11-30 17:26:36 [INFO] Sample 5/5: RAM=12% Swap=0%
+2026-11-30 17:26:36 [INFO] Finished: memory stayed below 80%. No warnings.
+2026-11-30 17:27:53 [INFO] Monitoring started: threshold=80%, samples=5, interval=2s
+2026-11-30 17:27:53 [INFO] Sample 1/5: RAM=12% Swap=0%
+2026-11-30 17:27:55 [INFO] Sample 2/5: RAM=12% Swap=0%
+2026-11-30 17:27:57 [INFO] Sample 3/5: RAM=12% Swap=0%
+2026-11-30 17:27:59 [INFO] Sample 4/5: RAM=12% Swap=0%
+2026-11-30 17:28:01 [INFO] Sample 5/5: RAM=12% Swap=0%
+2026-11-30 17:28:01 [INFO] Finished: memory stayed below 80%. No warnings.
+2026-11-30 17:28:19 [INFO] Monitoring started: threshold=1%, samples=2, interval=1s
+2026-11-30 17:28:19 [INFO] Sample 1/2: RAM=12% Swap=0%
+2026-11-30 17:28:19 [WARNING] RAM usage 12% has reached the 1% threshold!
+2026-11-30 17:28:19 [INFO] Top 5 processes by memory use:
+2026-11-30 17:28:19 [INFO]     PID COMMAND         %MEM
+2026-11-30 17:28:19 [INFO]     212 unattended-upgr  0.8
+2026-11-30 17:28:19 [INFO]     143 networkd-dispat  0.7
+2026-11-30 17:28:19 [INFO]     47 systemd-journal  0.4
+2026-11-30 17:28:19 [INFO]     154 wsl-pro-service  0.4
+2026-11-30 17:28:19 [INFO]     1 systemd          0.3
+2026-11-30 17:28:20 [INFO] Sample 2/2: RAM=12% Swap=0%
+2026-11-30 17:28:20 [WARNING] RAM usage 12% has reached the 1% threshold!
+2026-11-30 17:28:20 [INFO] Top 5 processes by memory use:
+2026-11-30 17:28:20 [INFO]     PID COMMAND         %MEM
+2026-11-30 17:28:20 [INFO]     212 unattended-upgr  0.8
+2026-11-30 17:28:20 [INFO]     143 networkd-dispat  0.7
+2026-11-30 17:28:20 [INFO]     47 systemd-journal  0.4
+2026-11-30 17:28:20 [INFO]     154 wsl-pro-service  0.4
+2026-11-30 17:28:20 [INFO]     1 systemd          0.3
+2026-11-30 17:28:20 [WARNING] Finished: 2 warning(s) raised. See ./mem_monitor.log
